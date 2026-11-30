@@ -9,6 +9,7 @@
   "notes": "Shoot 3 of 4 legs to qualify for the series buckle; lowest of 4 scores dropped. Unknown and known-distance classes, plus a Money Class paying $1000/$500/$250. From the host flyer.",
   "link": "https://www.granitemountainarchers.org",
   "src": "team",
-  "early": true,
-  "flyer": "/images/flyers/granite-mountain-2027.jpg"
+  "early": false,
+  "flyer": "/images/flyers/granite-mountain-2027.jpg",
+  "confirmed": "2026-11-29"
 }
