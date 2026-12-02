@@ -103,6 +103,14 @@ button.pri{background:var(--jblue);border-color:var(--jblue);color:#fff}button.d
 .frm .chk{display:flex;flex-direction:row;align-items:center;gap:8px;color:var(--ink)}.frm .chk input{min-height:0;width:20px;height:20px}
 .pbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}.pbs div{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:10px 12px;display:grid}.pbs span{color:var(--mute);font-size:14px}
 .rrow{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.rrow.comp{border-left:6px solid var(--gold)}.rrow.prac{border-left:6px solid var(--line)}.rrow .racts{display:flex;gap:6px;flex-wrap:wrap}
+.tag.cmp{background:var(--gold);color:#fff}
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23)}
+.rk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 4px}.rk b{font-size:14px;color:var(--mute);margin-right:2px}.rk button{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.rk button[aria-pressed=true]{background:var(--jblue);color:#fff;border-color:var(--jblue)}
+.rsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}.rsum>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.rsum .ln{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;margin-top:4px}.rsum .ln span{color:var(--mute)}.rsum .gap{margin-top:6px;font-size:14px;font-weight:700}
+.rchart{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}.rchart svg{display:block;width:100%;height:auto}.rchart text{font:12px system-ui,sans-serif;fill:var(--mute)}.rchart .lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--ink);margin-bottom:6px}.rchart .lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.rchart .lgd s{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;text-decoration:none}
+.rtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;line-height:1.35;padding:6px 9px;border-radius:8px;max-width:230px;z-index:5;display:none}
+
 .resbox{margin-top:8px;background:var(--goldbg);border-radius:8px;padding:8px 10px;font-size:15px}.code{font-family:"Saira Condensed";font-size:26px;font-weight:700;margin:6px 0 0;letter-spacing:.5px}
 .rsvp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.rbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.rride{display:flex;flex-wrap:wrap;gap:12px}.rride label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--mute)}.rride select,.rride input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 10px;width:auto}
 .albh{margin-top:24px}.gph{padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--line);min-height:0}.gph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -587,7 +595,7 @@ async function loadWhatWe(){try{const r=await fetch('/pub/team-bows',{cache:'no-
  const fmt=l=>l.map(x=>esc(x.name)+(x.n>1?` <span class="note">×${x.n}</span>`:'')).join(', ');
  $('#whatwe').innerHTML=(d.target.length?`<li><b>Target:</b> ${fmt(d.target)}</li>`:'')+(d.hunting.length?`<li><b>Hunting:</b> ${fmt(d.hunting)}</li>`:'');$('#whatwenote').hidden=false}catch(_){}}
 /* ---- Hosted members area: Cloudflare Access sign-in + members API ---- */
-{const _rm=renderMembers;renderMembers=function(){_rm.apply(this,arguments);if(memTab==='rounds'&&IMPORTS.length&&$('#maprev')&&(!$('#maprev').innerHTML||IMPORTS.some(c=>c.auto&&c.pick<0)))maPreview()}}
+{const _rm=renderMembers;renderMembers=function(){_rm.apply(this,arguments);if(memTab==='rounds')drawRChart();if(memTab==='rounds'&&IMPORTS.length&&$('#maprev')&&(!$('#maprev').innerHTML||IMPORTS.some(c=>c.auto&&c.pick<0)))maPreview()}}
 const AUTH={state:'checking',email:'',member:null,err:''};
 async function api(path,opt={}){const r=await fetch('/api/'+path,{credentials:'same-origin',redirect:'manual',...opt,headers:{'content-type':'application/json'}});
  if(r.type==='opaqueredirect'||r.status===401||r.status===0)throw Object.assign(new Error('Please sign in again.'),{code:401});
@@ -827,6 +835,57 @@ function parseMA(text){const out=[];const re=/MA1\.([A-Za-z0-9+\/_-]+={0,2})/g;l
   const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
   if(d&&d.v===1&&Array.isArray(d.s)&&d.s.length){const st=text.lastIndexOf('MY ARCHERY',m.index);out.push({d,seg:text.slice(st<0?0:st,m.index)})}}catch(_){}}
  return out}
+/* ---- Rounds: practice vs competition, calendar event tagging, progress views ---- */
+const RK={kind:'all',disc:'all',who:'me'};let RCH=null;
+const SERIES_VAR=d=>'var(--s'+(Math.max(0,DISC.indexOf(d))+1)+')';
+function evOn(day){if(!isDate(day))return[];return EV.filter(e=>!e.cx&&day>=e.s&&day<=(e.e||e.s)).sort((a,b)=>(a.weekly?1:0)-(b.weekly?1:0))}
+function evName(e){return e.weekly?'Thursday Night Indoor 3D (Ben Avery)':e.t}
+function evOpts(day,cur){const l=evOn(day);return '<option value="">Not a calendar event</option>'+l.map(e=>`<option value="${esc(e.id)}"${e.id===cur?' selected':''}>${esc(evName(e))}</option>`).join('')+(cur&&!l.some(e=>e.id===cur)?`<option value="${esc(cur)}" selected>${esc((EV.find(e=>e.id===cur)||{}).t||'Linked event')}</option>`:'')}
+function evGuess(list,venue){const w=String(venue||'').toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>3);let best=null,bs=-1;
+ for(const e of list){const hay=(e.t+' '+(e.host||'')+' '+(e.where||'')).toLowerCase();const sc=w.filter(x=>hay.includes(x)).length;if(sc>bs){bs=sc;best=e}}return best}
+const thuKind=()=>(MY.prefs&&MY.prefs.thuKind)||'';
+function maDefaults(c){if(c.touched)return;c.flag=false;const d=c.d;const dt=new Date(d.date);const day=isFinite(dt)?iso(dt):'';const list=evOn(day);const comp=d.mode==='competition';
+ const real=list.filter(e=>!e.weekly),thu=list.find(e=>e.weekly);c.why='';c.evId='';
+ if(real.length){const g=evGuess(real,d.venue);if(comp){c.evId=g.id;c.kind='Competition'}else{c.kind='Practice';c.why=`${esc(g.t)} was on the team calendar that day. If you shot it, pick it under Event.`}}
+ else if(thu){const mine=thuKind();const at=/avery|thursday|indoor|3d/i.test(String(d.venue||''));
+  if(comp||at||mine){c.evId=thu.id;c.kind=mine||(comp?'Competition':'Practice');if(mine&&mine!==(comp?'Competition':'Practice'))c.why=`Set to ${mine} — how you usually log Thursday Night 3D. Change it if this week was different.`}
+  else c.kind='Practice'}
+ else if(comp){c.kind='Practice';c.flag=true;c.why='The card says Competition, but nothing is on the team calendar that day, so this is set to <b>Practice</b>. Switch it back if it was a shoot we don’t list.'}
+ else c.kind='Practice'}
+function roundStats(a){const sc=a.filter(r=>!r.partial).map(r=>num(r.score)).filter(v=>v!==null);if(!sc.length)return null;return {best:Math.max(...sc),avg:sc.reduce((s,v)=>s+v,0)/sc.length,n:sc.length}}
+const rWho=r=>r.who||'me';
+function drawRChart(){const box=$('#rchart');if(!box||!RCH)return;const {pts,pct,skipped}=RCH;const W=Math.max(280,box.clientWidth-24),H=230,L=40,R=W<480?16:96,T=10,B=26;
+ if(!pts.length){box.innerHTML='<p class="note" style="margin:0">Your trend appears here once you have finished rounds that match these filters.</p>';return}
+ const ser={};for(const p of pts)(ser[p.disc]=ser[p.disc]||[]).push(p);const names=DISC.filter(d=>ser[d]);
+ const xs=pts.map(p=>p.t),ys=pts.map(p=>p.y);let x0=Math.min(...xs),x1=Math.max(...xs);if(x1-x0<864e5*2){x0-=864e5*3;x1+=864e5*3}
+ let y0=Math.min(...ys),y1=Math.max(...ys);const pad=Math.max((y1-y0)*0.12,pct?2:3);y0=Math.max(0,y0-pad);y1=pct?Math.min(100,y1+pad):y1+pad;
+ const step=(()=>{const r=(y1-y0)/4;const m=Math.pow(10,Math.floor(Math.log10(r)));for(const f of[1,2,2.5,5,10])if(f*m>=r)return f*m;return 10*m})();
+ const yt=[];for(let v=Math.ceil(y0/step)*step;v<=y1+1e-9;v+=step)yt.push(+v.toFixed(2));
+ const X=t=>L+(t-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+ const fmt=t=>{const d=new Date(t);return MON[d.getMonth()]+' '+d.getDate()+(new Date(x0).getFullYear()!==new Date(x1).getFullYear()?" ’"+String(d.getFullYear()).slice(2):'')};
+ const xt=[x0,(x0+x1)/2,x1];
+ let g=yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}${pct?'%':''}</text>`).join('');
+ g+=xt.map((t,i)=>`<text x="${X(t)}" y="${H-6}" text-anchor="${i===0?'start':i===2?'end':'middle'}">${fmt(t)}</text>`).join('');
+ const lab=[];
+ for(const n of names){const a=ser[n].sort((p,q)=>p.t-q.t);const c=SERIES_VAR(n);
+  if(a.length>1)g+=`<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${a.map(p=>X(p.t).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}"/>`;
+  for(const p of a){const cx=X(p.t),cy=Y(p.y);g+=p.comp?`<circle cx="${cx}" cy="${cy}" r="5.5" fill="${c}" stroke="var(--card)" stroke-width="2"/>`:`<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--card)" stroke="${c}" stroke-width="2"/>`;
+   g+=`<circle class="rhit" cx="${cx}" cy="${cy}" r="12" fill="transparent" tabindex="0" data-tip="${esc(p.tip)}"><title>${esc(p.tip.replace(/\|/g,' · '))}</title></circle>`}
+  const last=a[a.length-1];if(R>40&&names.length<=4)lab.push({y:Y(last.y),n})}
+ lab.sort((a,b)=>a.y-b.y);for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<14)lab[i].y=lab[i-1].y+14;
+ g+=lab.map(l=>`<text x="${W-R+8}" y="${l.y+4}" style="fill:var(--ink)">${esc(l.n)}</text>`).join('');
+ box.innerHTML=`<div class="lgd">${names.map(n=>`<span><i style="background:${SERIES_VAR(n)}"></i>${esc(n)}</span>`).join('')}<span><s style="background:var(--ink)"></s>Competition</span><span><s style="border:2px solid var(--ink);width:6px;height:6px"></s>Practice</span></div>
+  <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Score trend${pct?' as percent of the possible score':''}">${g}</svg>
+  <p class="note" style="margin:4px 0 0">${pct?'Scores shown as a percent of the possible score so different shoot types can share one chart.':'Raw scores.'} Unfinished rounds are left out.${skipped?` ${skipped} round${skipped>1?'s':''} without a possible score not shown.`:''}</p><div class="rtip" id="rtip"></div>`}
+function rTip(el){const t=$('#rtip'),box=$('#rchart');if(!t||!box)return;if(!el){t.style.display='none';return}const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+ t.innerHTML=el.dataset.tip.split('|').map((x,i)=>i?esc(x):'<b>'+esc(x)+'</b>').join('<br>');t.style.display='block';
+ let x=r.left-b.left+r.width/2-t.offsetWidth/2;x=Math.max(4,Math.min(x,b.width-t.offsetWidth-4));t.style.left=x+'px';t.style.top=Math.max(4,r.top-b.top-t.offsetHeight-6)+'px'}
+document.addEventListener('mouseover',e=>{const h=e.target.closest&&e.target.closest('.rhit');if(h)rTip(h);else if(e.target.closest&&e.target.closest('#rchart'))rTip(null)});
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('rhit'))rTip(e.target)});
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.rhit');if(h)rTip(h)});
+document.addEventListener('input',e=>{const i=e.target;if(i.name!=='date'||!i.form||!/^round/.test(i.form.dataset.form||''))return;const s=i.form.elements.evId;if(s)s.innerHTML=evOpts(i.value,s.value)});
+{let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawRChart,150)})}
+function rememberThu(list){const t=list.filter(r=>r.evId&&/^thu/.test(r.evId)&&rWho(r)==='me').pop();if(t&&thuKind()!==t.kind){MY.prefs=clone(MY.prefs);MY.prefs.thuKind=t.kind;saveMy('prefs')}}
 function maDisc(d){const rn=String(d.ruleName||'')+' '+String(d.rule||'');if(/vegas|3-spot/i.test(rn))return 'Vegas 3-spot';if(/5-spot|nfaa 300|600/i.test(rn))return 'Indoor 5-spot';if(/field/i.test(rn))return 'Field';if(d.unit==='targets')return '3D';return 'Other'}
 function maGuess(d){const names=[ROSTER[me.uid]&&ROSTER[me.uid].name,PROF[me.uid],typeof AUTH!=='undefined'&&AUTH.member&&AUTH.member.name].filter(Boolean).map(s=>s.toLowerCase().trim());const first=names.map(s=>s.split(/\s+/)[0]);
  const i=d.s.findIndex(x=>{const n=String(x.n||'').toLowerCase().trim();return names.includes(n)||first.includes(n)||first.includes(n.split(/\s+/)[0])});if(i>=0)return i;
@@ -835,16 +894,20 @@ function maRound(c,i,who){const d=c.d,s=d.s[i];const t=(s.t||[]).map(x=>typeof x
  const top=Math.max(...(d.rings||[]).map(r=>Number(r.p)||0),0);const arrows=Number(d.arrows)||1;const n=Number(d.targets)||t.length;
  let xs='';if(arrows===1&&top)xs=String(shot.filter(x=>x===top).length);else{const mm=c.seg.match(new RegExp(reEsc(String(s.n))+'\\s*—\\s*\\d+[\\s\\S]*?(\\d+)×(\\d+)'));if(mm)xs=mm[2]}
  const dt=new Date(d.date);const notes=[d.ruleName,Number(d.start)>1?'started on target '+d.start:'',shot.length<n?'partial: '+shot.length+' of '+n+' '+(d.unit||'targets')+' shot':''].filter(Boolean).join(' · ');
- return {id:rid(),who:who||'me',date:isFinite(dt)?iso(dt):iso(today),kind:d.mode==='competition'?'Competition':'Practice',disc:maDisc(d),event:String(d.venue||'').slice(0,120),score:String(shot.reduce((a,b)=>a+b,0)),max:top?String(n*arrows*top):'',xs,targets:String(n),notes:notes.slice(0,400),maId:String(d.id||'')+':'+String(s.n||''),partial:shot.length<n,pt:t.slice(0,120),unit:d.unit==='ends'?'ends':'targets',topL:top?String(top):'',app:String(d.app||'')}}
+ return {id:rid(),who:who||'me',date:isFinite(dt)?iso(dt):iso(today),kind:d.mode==='competition'?'Competition':'Practice',disc:maDisc(d),event:String(d.venue||'').slice(0,120),score:String(shot.reduce((a,b)=>a+b,0)),max:top?String(n*arrows*top):'',xs,targets:String(n),notes:notes.slice(0,400),maId:String(d.id||'')+':'+String(s.n||''),partial:shot.length<n,pt:t.slice(0,120),unit:d.unit==='ends'?'ends':'targets',topL:top?String(top):'',app:String(d.app||''),...maTag(c,d)}}
+function maTag(c,d){const appKind=d.mode==='competition'?'Competition':'Practice';const o={appKind,kind:c.kind||appKind};const e=c.evId&&EV.find(x=>x.id===c.evId);if(e){o.evId=e.id;o.evT=evName(e)}return o}
 function maPreview(){const box=$('#maprev');if(!box)return;if(!IMPORTS.length){box.innerHTML='';return}
- for(const c of IMPORTS)if(c.auto&&c.pick<0){const g=maGuess(c.d);if(g>=0){c.pick=g;c.auto=false}}
+ for(const c of IMPORTS){if(c.auto&&c.pick<0){const g=maGuess(c.d);if(g>=0){c.pick=g;c.auto=false}}maDefaults(c)}
  const head=MA_FROM_LINK?`<div class="webnote" style="margin:0 0 8px"><b>${IMPORTS.length===1?'A round':IMPORTS.length+' rounds'} from My Archery.</b> Check that the right archer is picked, then tap Save.</div>`:'';
  const have=new Set(MY.rounds.items.map(r=>r.maId).filter(Boolean));
  const twin=c=>{if(c.pick<0)return null;const r=maRound(c,c.pick,c.who);return MY.rounds.items.find(x=>x.maId!==r.maId&&(x.who||'me')===r.who&&x.date===r.date&&x.score===r.score&&String(x.event||'').toLowerCase()===String(r.event||'').toLowerCase())||null};
- box.innerHTML=head+IMPORTS.map((c,ci)=>{const d=c.d;const dt=new Date(d.date);const tw=twin(c);const unshot=c.pick>=0&&(d.s[c.pick].t||[]).some(x=>typeof x!=='number');return `<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(d.venue||'Round')}</b>${tw?' <span class="tag">Looks already saved</span>':''}${unshot?' <span class="tag past">Unfinished</span>':''} <span class="note">${isFinite(dt)?esc(dt.toLocaleDateString()):''} · ${d.mode==='competition'?'Competition':'Practice'} · ${esc(d.targets)} ${esc(d.unit||'targets')} · ${esc(d.ruleName||'')}</span></div>
+ box.innerHTML=head+IMPORTS.map((c,ci)=>{const d=c.d;const dt=new Date(d.date);const tw=twin(c);const unshot=c.pick>=0&&(d.s[c.pick].t||[]).some(x=>typeof x!=='number');return `<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(d.venue||'Round')}</b>${tw?' <span class="tag">Looks already saved</span>':''}${unshot?' <span class="tag past">Unfinished</span>':''} <span class="note">${isFinite(dt)?esc(dt.toLocaleDateString()):''} · card says ${d.mode==='competition'?'Competition':'Practice'} · ${esc(d.targets)} ${esc(d.unit||'targets')} · ${esc(d.ruleName||'')}</span></div>
   ${tw?`<p class="note" style="margin:4px 0">You already have ${esc(tw.score)} at ${esc(tw.event||'this venue')} on this date, probably from a teammate’s card of the same shoot. Choose “Skip this card” if it’s the same round.</p>`:''}${unshot?'<p class="note" style="margin:4px 0">Some targets weren’t shot. It will be saved but left out of your bests and averages.</p>':''}<div class="rride"><label>Which archer is you?<select data-ci="${ci}" data-f="pick"><option value="-1">Skip this card</option>${d.s.map((s,i)=>`<option value="${i}"${c.pick===i?' selected':''}>${esc(s.n)} — ${esc((s.t||[]).filter(x=>typeof x==='number').reduce((a,b)=>a+b,0))}${have.has(String(d.id)+':'+String(s.n))?' (already imported)':''}</option>`).join('')}</select></label>
-  ${myKids().length?`<label>For<select data-ci="${ci}" data-f="who"><option value="me">Me</option>${myKids().map(k=>`<option value="${esc(k.id)}"${c.who===k.id?' selected':''}>${esc(kidName(k))}</option>`).join('')}</select></label>`:''}</div></div>`}).join('')+`<div class="acts"><button class="pri" data-act="maimport">${IMPORTS.length>1?'Save all to my rounds':'Save to my rounds'}</button><button data-act="maclear">Cancel</button></div>`;
- box.querySelectorAll('select[data-ci]').forEach(s=>s.onchange=()=>{const c=IMPORTS[+s.dataset.ci];if(s.dataset.f==='pick'){c.pick=+s.value;c.auto=false}else c.who=s.value})}
+  ${myKids().length?`<label>For<select data-ci="${ci}" data-f="who"><option value="me">Me</option>${myKids().map(k=>`<option value="${esc(k.id)}"${c.who===k.id?' selected':''}>${esc(kidName(k))}</option>`).join('')}</select></label>`:''}
+  <label>Type<select data-ci="${ci}" data-f="kind">${['Practice','Competition'].map(k=>`<option${c.kind===k?' selected':''}>${k}</option>`).join('')}</select></label>
+  <label>Event<select data-ci="${ci}" data-f="ev">${evOpts(isFinite(dt)?iso(dt):'',c.evId)}</select></label></div>${c.why?`<p class="webnote" style="margin:6px 0 0">${c.why}</p>`:''}</div></div>`}).join('')+`<div class="acts"><button class="pri" data-act="maimport">${IMPORTS.length>1?'Save all to my rounds':'Save to my rounds'}</button><button data-act="maclear">Cancel</button></div>`;
+ box.querySelectorAll('select[data-ci]').forEach(s=>s.onchange=()=>{const c=IMPORTS[+s.dataset.ci];const f=s.dataset.f;if(f==='pick'){c.pick=+s.value;c.auto=false}else if(f==='who')c.who=s.value;
+  else if(f==='kind'){c.kind=s.value;c.why='';c.touched=true;maPreview()}else if(f==='ev'){c.evId=s.value;c.touched=true;const e=EV.find(x=>x.id===s.value);if(e&&!e.weekly)c.kind='Competition';else if(e&&e.weekly&&thuKind())c.kind=thuKind();c.why='';maPreview()}})}
 /* ---- Admin: team apparel order sheet ---- */
 function apparelRows(){const rows=[];for(const [u,p] of Object.entries(ROSTER)){rows.push({name:p.name||nm(u),fit:p.fit||'',size:p.jersey||'',youth:false});
   for(const k of (p.kids||[]))if(kidOk(u,k.id))rows.push({name:kidName(k)+' (youth, with '+(p.name||nm(u))+')',fit:'Youth',size:k.jersey||'',youth:true})}
@@ -971,8 +1034,22 @@ const optCard=o=>`<article class="gcard"><div class="gh"><b>${esc(o.name||o.type
  <div class="sechead" style="margin-top:20px"><h3 style="margin:0">Arrows</h3><button class="pri" data-act="add" data-k="arrows">+ Add arrows</button></div><div class="gcards">${MY.arrows.items.map(arrCard).join('')||'<div class="empty">No arrow setups yet.</div>'}</div>
  <div class="sechead" style="margin-top:20px"><h3 style="margin:0">Binoculars &amp; rangefinders</h3><button class="pri" data-act="add" data-k="optics">+ Add optics</button></div><div class="gcards">${MY.optics.items.map(optCard).join('')||'<div class="empty">No optics yet.</div>'}</div>`},
 rounds(){const rs=MY.rounds.items.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
- const groups={};for(const r of rs){const k=(whoName(r.who)?whoName(r.who)+' — ':'')+r.disc+(r.max?' / '+r.max:'');(groups[k]=groups[k]||[]).push(r)}
- const best=Object.entries(groups).map(([k,a])=>{const sc=a.filter(r=>!r.partial).map(r=>num(r.score)).filter(v=>v!==null);if(!sc.length)return'';const avg=sc.reduce((s,v)=>s+v,0)/sc.length;return `<div><b>${esc(k)}</b><span>Best ${Math.max(...sc)} · Avg ${avg.toFixed(1)} · ${sc.length} round${sc.length>1?'s':''}</span></div>`}).join('');
+ const whos=['me',...myKids().map(k=>k.id)].filter(w=>w==='me'||rs.some(r=>rWho(r)===w));if(!whos.includes(RK.who))RK.who='me';
+ const mine=rs.filter(r=>rWho(r)===RK.who);const discs=DISC.filter(d=>mine.some(r=>r.disc===d));if(RK.disc!=='all'&&!discs.includes(RK.disc))RK.disc='all';
+ const byDisc=mine.filter(r=>RK.disc==='all'||r.disc===RK.disc);const shown=byDisc.filter(r=>RK.kind==='all'||r.kind===RK.kind);
+ const chip=(f,v,l)=>`<button data-act="rk" data-f="${f}" data-v="${esc(v)}" aria-pressed="${RK[f]===v}">${esc(l)}</button>`;
+ const filt=mine.length?`${whos.length>1?`<div class="rk"><b>Archer</b>${whos.map(w=>chip('who',w,w==='me'?'Me':kidName(myKids().find(k=>k.id===w)||{}))).join('')}</div>`:''}
+  <div class="rk"><b>Show</b>${chip('kind','all','All rounds')}${chip('kind','Practice','Practice')}${chip('kind','Competition','Competition')}</div>
+  <div class="rk"><b>Shoot type</b>${chip('disc','all','All types')}${discs.map(d=>chip('disc',d,d)).join('')}</div>`:'';
+ const groups={};for(const r of byDisc){const k=r.disc+(r.max?' / '+r.max:'');(groups[k]=groups[k]||[]).push(r)}
+ const best=Object.entries(groups).map(([k,a])=>{const P=roundStats(a.filter(r=>r.kind!=='Competition')),C=roundStats(a.filter(r=>r.kind==='Competition'));if(!P&&!C)return'';
+  const ln=(l,s)=>s?`<div class="ln"><b>${l}</b><span>Best ${s.best} · Avg ${s.avg.toFixed(1)} · ${s.n} round${s.n>1?'s':''}</span></div>`:`<div class="ln"><b>${l}</b><span>none yet</span></div>`;
+  let gap='';if(P&&C){const d=C.avg-P.avg;gap=`<div class="gap">${Math.abs(d)<0.05?'Competition average matches practice':`Competition average is ${Math.abs(d).toFixed(1)} ${d>0?'above':'below'} practice`}</div>`}
+  return `<div><b>${esc(k)}</b>${RK.kind!=='Competition'?ln('Practice',P):''}${RK.kind!=='Practice'?ln('Competition',C):''}${RK.kind==='all'?gap:''}</div>`}).join('');
+ {const full=shown.filter(r=>!r.partial&&num(r.score)!==null&&isDate(r.date));const maxes=new Set(full.map(r=>r.max||''));const pct=RK.disc==='all'?new Set(full.map(r=>r.disc)).size>1||maxes.size>1:maxes.size>1;let skipped=0;
+  const pts=[];for(const r of full){const sc=num(r.score),mx=num(r.max);if(pct&&!mx){skipped++;continue}pts.push({t:pd(r.date).getTime(),y:pct?Math.round(sc/mx*1000)/10:sc,disc:r.disc,comp:r.kind==='Competition',
+   tip:[r.score+(r.max?' / '+r.max:'')+(pct?' ('+Math.round(sc/mx*100)+'%)':''),r.date+' · '+r.disc+' · '+r.kind,r.evT||r.event||''].filter(Boolean).join('|')})}
+  RCH=mine.length?{pts,pct,skipped}:null}
  const pastEv=EV.filter(e=>!e.weekly&&pd(e.s)<=today).map(e=>e.t);
  return `<div class="box"><h3>Import from My Archery</h3><p class="note" style="margin-top:0">Fastest: in My Archery tap <b>Save to team site</b> after a round — it opens here ready to save. Or share the card in My Archery, choose <b>Copy</b>, and tap <b>Paste from clipboard</b>. Only your own scores are saved; teammates on the card are left out.</p>
   <div class="acts" style="margin-bottom:8px"><button class="pri" data-act="mapaste">Paste from clipboard</button></div>
@@ -980,13 +1057,13 @@ rounds(){const rs=MY.rounds.items.slice().sort((a,b)=>(b.date||'').localeCompare
   <details class="box" style="margin-top:16px"${MY.rounds.items.length?'':' open'}><summary><b>Log a round by hand</b></summary>
   <form class="frm" data-form="round" style="margin-top:12px"><h3 class="full" style="margin:0">Log a round</h3>${myKids().length?`<label>For<select name="who"><option value="me">Me</option>${myKids().map(k=>`<option value="${esc(k.id)}">${esc(kidName(k))}</option>`).join('')}</select></label>`:''}
   ${fld('date','Date',iso(today),'date','required')}<label>Type<select name="kind"><option>Practice</option><option>Competition</option></select></label>
-  <label>Discipline<select name="disc">${DISC.map(d=>`<option>${d}</option>`).join('')}</select></label>${fld('event','Event or place',"",'text','list="evlist" placeholder="e.g. Thursday Night 3D"')}<datalist id="evlist">${[...new Set(pastEv)].slice(-60).map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+  <label>Discipline<select name="disc">${DISC.map(d=>`<option>${d}</option>`).join('')}</select></label>${fld('event','Event or place',"",'text','list="evlist" placeholder="e.g. Thursday Night 3D"')}<datalist id="evlist">${[...new Set(pastEv)].slice(-60).map(t=>`<option value="${esc(t)}">`).join('')}</datalist><label>Team calendar event<select name="evId">${evOpts(iso(today),'')}</select></label>
   ${fld('score','Score',"",'number','required')}${fld('max','Possible (optional)',"",'number')}${fld('xs','12s / Xs',"",'number')}${fld('targets','Targets or ends',"",'number')}
   <label class="full">Notes<textarea name="notes"></textarea></label>
     <div class="acts full"><button class="pri" type="submit">Save round</button></div></form></details>
-  ${best?`<div class="pbs">${best}</div>`:''}
-  <div class="list" style="margin-top:12px">${rs.map(r=>`<div class="rrow"><div><b>${esc(r.score)}${r.max?' / '+esc(r.max):''}</b>${r.xs?` <span class="note">${esc(r.xs)}×12/X</span>`:''}</div><div><div>${whoName(r.who)?'<b>'+esc(whoName(r.who))+'</b> · ':''}${esc(r.disc)} · ${esc(r.kind)}${r.event?' · '+esc(r.event):''}</div><div class="note">${esc(r.date)}${r.notes?' — '+esc(r.notes):''}${r.card?' · card saved':''}${r.maId?' · from My Archery':''}</div>${ptView(r)}</div><button class="danger" data-act="del" data-k="rounds" data-id="${esc(r.id)}">Delete</button></div>`).join('')||'<div class="empty">No rounds logged yet.</div>'}</div>
-  <p class="note">Rounds you log or import are private to you. When My Archery adds accounts, rounds can flow in automatically.</p>`},
+  ${filt}${best?`<div class="rsum">${best}</div>`:''}${RCH?'<div class="rchart" id="rchart"></div>':''}
+  <div class="list" style="margin-top:12px">${shown.map(r=>memEdit&&memEdit.k==='round'&&memEdit.id===r.id?roundEditForm(r):roundRow(r)).join('')||`<div class="empty">${mine.length?'No rounds match these filters.':'No rounds logged yet.'}</div>`}</div>
+  <p class="note">Rounds you log or import are private to you. Competition rounds have an orange edge. Use Edit to fix the type, shoot type or event — your change stays even if the same card is saved again.</p>`},
 events(){const r=myRsvp();const res=(RESULTS[me.uid]&&RESULTS[me.uid].r)||{};
  const rows=Object.entries(r).map(([id,x])=>({e:EV.find(e=>e.id===id),x,res:res[id]})).filter(o=>o.e).sort((a,b)=>b.e.s.localeCompare(a.e.s));
  const up=rows.filter(o=>endOf(o.e)>=today).reverse(),past=rows.filter(o=>endOf(o.e)<today);
@@ -1045,6 +1122,19 @@ function kidEvents(resTxt){const kev=myKev();const kr=(RESULTS[me.uid]&&RESULTS[
   return `<h3 style="margin-top:20px">${esc(kidName(k))}</h3>${rows.length?'<div class="list">'+rows.map(o=>`<div class="rrow"><div><b>${esc(fmt(o.e))}</b></div><div><a href="#calendar" data-act="ev" data-id="${esc(o.e.id)}">${esc(o.e.t)}</a><div class="note">${o.x.s==='attended'?'Attended':'Going'}</div>
    ${o.v&&o.v.status==='possible'?`<div class="resbox"><b>Possible result found:</b> ${esc(resTxt(o.v))}${okLink(o.v.link)?` · <a href="${esc(o.v.link)}" target="_blank" rel="noopener">source ↗</a>`:''}<div class="acts"><button class="pri" data-act="kres" data-k="${esc(k.id)}" data-id="${esc(o.e.id)}" data-s="confirmed">That’s my archer</button><button data-act="kres" data-k="${esc(k.id)}" data-id="${esc(o.e.id)}" data-s="dismissed">Not them</button></div></div>`:''}
    ${o.v&&o.v.status==='confirmed'?`<div class="note"><b>Result:</b> ${esc(resTxt(o.v))}</div>`:''}</div></div>`).join('')+'</div>':'<p class="note">No events marked. Open an event on the calendar to check them in.</p>'}`}).join('')}
+function roundRow(r){const comp=r.kind==='Competition';const chg=r.appKind&&r.appKind!==r.kind;
+ return `<div class="rrow ${comp?'comp':'prac'}"><div><b>${esc(r.score)}${r.max?' / '+esc(r.max):''}</b>${r.xs?` <span class="note">${esc(r.xs)}×12/X</span>`:''}</div><div><div>${comp?'<span class="tag cmp">Competition</span>':'<span class="tag past">Practice</span>'}${r.partial?' <span class="tag past">Unfinished</span>':''} ${whoName(r.who)?'<b>'+esc(whoName(r.who))+'</b> · ':''}${esc(r.disc)}${r.evT?' · <b>'+esc(r.evT)+'</b>':''}${r.event&&r.event!==r.evT?' · '+esc(r.event):''}</div>
+  <div class="note">${esc(r.date)}${r.notes?' — '+esc(r.notes):''}${r.card?' · card saved':''}${r.maId?' · from My Archery':''}${chg?` · changed from ${esc(r.appKind)} on the card`:''}</div>${ptView(r)}</div>
+  <div class="racts"><button data-act="edit" data-k="round" data-id="${esc(r.id)}">Edit</button><button class="danger" data-act="del" data-k="rounds" data-id="${esc(r.id)}">Delete</button></div></div>`}
+function roundEditForm(r){const lock=!!r.maId;
+ return `<form class="frm box" data-form="roundedit" data-id="${esc(r.id)}"><h3 class="full" style="margin:0">Edit round</h3>
+  ${fld('date','Date',r.date,'date','required')}<label>Type<select name="kind">${['Practice','Competition'].map(k=>`<option${r.kind===k?' selected':''}>${k}</option>`).join('')}</select></label>
+  <label>Shoot type<select name="disc">${DISC.map(d=>`<option${r.disc===d?' selected':''}>${d}</option>`).join('')}</select></label>
+  <label>Team calendar event<select name="evId">${evOpts(r.date,r.evId||'')}</select></label>${fld('event','Event or place',r.event||'')}
+  ${lock?`<p class="note full" style="margin:0">Score ${esc(r.score)}${r.max?' / '+esc(r.max):''} came from the My Archery card, so it stays as scored. If it’s wrong, fix the card in My Archery, delete this round and save it again.</p>`:`${fld('score','Score',r.score,'number','required')}${fld('max','Possible (optional)',r.max,'number')}${fld('xs','12s / Xs',r.xs,'number')}${fld('targets','Targets or ends',r.targets,'number')}`}
+  <label class="full">Notes<textarea name="notes">${esc(r.notes||'')}</textarea></label>
+  ${r.appKind&&r.appKind!==r.kind?`<p class="note full" style="margin:0">The card from My Archery said ${esc(r.appKind)}.</p>`:''}
+  <div class="acts full"><button class="pri" type="submit">Save changes</button><button type="button" data-act="cancel">Cancel</button></div></form>`}
 function ptView(r){if(!Array.isArray(r.pt)||!r.pt.length)return'';const ch=[];for(let i=0;i<r.pt.length;i+=5)ch.push(r.pt.slice(i,i+5));
  return `<details class="ptd"><summary>Per ${r.unit==='ends'?'end':'target'}</summary><div class="pt">${ch.map((c,ci)=>`<span>${c.map((x,j)=>`<i class="${x===null?'miss':String(x)===r.topL&&r.unit!=='ends'?'top':''}" title="${r.unit==='ends'?'End':'Target'} ${ci*5+j+1}">${x===null?'–':esc(x)}</i>`).join('')}</span>`).join('')}</div></details>`}
 function renderMembers(){const R=$('#memroot');if(!R)return;if(!me.member){R.innerHTML=visitorView();return}
@@ -1068,6 +1158,7 @@ $('#memroot').addEventListener('click',async ev=>{const b=ev.target.closest('[da
  if(a==='add'){memEdit={k};renderMembers();return}
  if(a==='edit'){memEdit={k,id};renderMembers();return}
  if(a==='cancel'){memEdit=null;renderMembers();return}
+ if(a==='rk'){RK[b.dataset.f]=b.dataset.v;renderMembers();return}
  if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again';return}await saveItems(k,d=>{d.items=(d.items||[]).filter(i=>i.id!==id);return d});if(k==='wish')await syncWishes();if(k!=='rounds')syncShared();renderMembers();return}
  if(a==='res'){const cur=clone(RESULTS[me.uid]||{r:{}});cur.r=cur.r||{};if(cur.r[id]){cur.r[id].status=b.dataset.s;cur.r[id].decided=Date.now()}try{await db.doc('results/'+me.uid).set(cur);toast(b.dataset.s==='confirmed'?'Result added to your record.':'Dismissed.')}catch(_){toast('Could not save.')}return}
  if(a==='maparse'){const txt=$('#maimp').value;const cards=parseMA(txt);if(!cards.length){toast('No My Archery card found. Paste the whole shared text, including the code that starts with MA1.');return}
@@ -1077,7 +1168,7 @@ $('#memroot').addEventListener('click',async ev=>{const b=ev.target.closest('[da
  if(a==='maimport'){const have=new Set(MY.rounds.items.map(r=>r.maId).filter(Boolean));const add=[];let dup=0;
   for(const c of IMPORTS){if(c.pick<0)continue;const r=maRound(c,c.pick,c.who);if(have.has(r.maId)){dup++;continue}have.add(r.maId);add.push(r)}
   if(!add.length){if(dup){IMPORTS=[];MA_FROM_LINK=false;maPendingClear();maPreview()}toast(dup?'Those rounds are already saved.':'Pick which archer is you on at least one card.');return}
-  IMPORTS=[];MA_FROM_LINK=false;maPendingClear();await saveItems('rounds',d=>{const have=new Set(d.items.map(x=>x.id));d.items=d.items.concat(add.filter(x=>!have.has(x.id))).slice(-500);return d});toast(`Imported ${add.length} round${add.length>1?'s':''}${dup?` (${dup} already there)`:''}.`);renderMembers();return}
+  IMPORTS=[];MA_FROM_LINK=false;maPendingClear();await saveItems('rounds',d=>{const have=new Set(d.items.map(x=>x.id));d.items=d.items.concat(add.filter(x=>!have.has(x.id))).slice(-500);return d});rememberThu(add);toast(`Imported ${add.length} round${add.length>1?'s':''}${dup?` (${dup} already there)`:''}.`);renderMembers();return}
  if(a==='addkid'){memEdit={k:'kid'};renderMembers();return}
  if(a==='editkid'){memEdit={k:'kid',id};renderMembers();return}
  if(a==='delkid'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}MY.family=clone(MY.family);MY.family.kids=myKids().filter(k=>k.id!==id);memEdit=null;await saveMy('family');await pubKids();renderMembers();return}
@@ -1101,7 +1192,13 @@ $('#memroot').addEventListener('submit',async ev=>{const f=ev.target.closest('fo
   if(t==='bows')o.marks=v('marks').split('\n').map(l=>l.split(/[=:]/)).filter(p=>p.length>1&&p[0].trim()).slice(0,30).map(p=>({y:p[0].trim().slice(0,8),m:p.slice(1).join('=').trim().slice(0,12)}));
   if(t==='wish'&&!o.brand&&!o.model){toast('Add a maker or model so teammates know what you’re after.');return}
   document.activeElement.blur();memEdit=null;await saveItems(t,d=>{const i=d.items.findIndex(x=>x.id===o.id);if(i>=0)d.items[i]=o;else d.items.push(o);return d});if(t==='wish')await syncWishes();syncShared();toast('Saved.');renderMembers();return}
+ if(t==='roundedit'){const id=f.dataset.id;if(!isDate(v('date'))){toast('Add a date.');return}let saved=null;
+  document.activeElement.blur();const ok=await saveItems('rounds',d=>{const x=d.items.find(i=>i.id===id);if(!x)return d;if(x.maId&&!x.appKind)x.appKind=x.kind;
+   x.date=v('date');x.kind=v('kind');x.disc=v('disc');x.event=v('event').slice(0,120);const e=EV.find(q=>q.id===v('evId'));if(e){x.evId=e.id;x.evT=evName(e)}else{delete x.evId;delete x.evT}
+   if(!x.maId){for(const k of['score','max','xs','targets'])x[k]=v(k);x.partial=false}x.notes=v('notes').slice(0,400);x.edited=Date.now();saved=x;return d});
+  if(ok){memEdit=null;if(saved)rememberThu([saved]);toast('Round updated.')}renderMembers();return}
  if(t==='round'){const o={id:rid(),who:f.who?f.who.value:'me',date:v('date'),kind:v('kind'),disc:v('disc'),event:v('event').slice(0,120),score:v('score'),max:v('max'),xs:v('xs'),targets:v('targets'),notes:v('notes').slice(0,400)};const c=v('card');if(c)o.card=c.slice(0,6000);
+  {const e=EV.find(q=>q.id===v('evId'));if(e){o.evId=e.id;o.evT=evName(e)}}
   if(!isDate(o.date)||num(o.score)===null){toast('Add a date and a score.');return}
   document.activeElement.blur();await saveItems('rounds',d=>{d.items.push(o);if(d.items.length>500)d.items=d.items.slice(-500);return d});toast('Round saved.');renderMembers();return}
  if(t==='kid'){if(!f.guardian.checked){toast('Please confirm you are the parent or guardian.');return}
