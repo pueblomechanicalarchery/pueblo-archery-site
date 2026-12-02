@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pueblo Mechanical Archery Team</title>
 <script>(function(h){if(/(^|\.)pueblomechanicalarchery\.org$/i.test(h)||/^www\.pueblomechanicalarchery\.com$/i.test(h))location.replace("https://pueblomechanicalarchery.com"+location.pathname+location.search+location.hash)})(location.hostname)</script>
+<script>/* My Archery hand-off: #import=MA1.… (one or more blocks, "~"-separated). Kept in this browser until saved or cancelled. */
+(function(){var h=location.hash||'';var i=h.indexOf('import=');if(i<0)return;var p=h.slice(i+7);try{p=decodeURIComponent(p)}catch(e){}
+ if(/MA1\./.test(p)){try{localStorage.setItem('pmaImport',JSON.stringify({text:p.slice(0,1500000),at:Date.now()}))}catch(e){}}
+ history.replaceState(null,'',location.pathname+location.search+'#members')})();</script>
 <link rel="icon" href="logo.png">
 <meta name="description" content="Pueblo Mechanical Archery Team — West Valley Phoenix. Arizona archery calendar, buckle series, Total Archery Challenge stops, ranges and pro shops.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -583,6 +587,7 @@ async function loadWhatWe(){try{const r=await fetch('/pub/team-bows',{cache:'no-
  const fmt=l=>l.map(x=>esc(x.name)+(x.n>1?` <span class="note">×${x.n}</span>`:'')).join(', ');
  $('#whatwe').innerHTML=(d.target.length?`<li><b>Target:</b> ${fmt(d.target)}</li>`:'')+(d.hunting.length?`<li><b>Hunting:</b> ${fmt(d.hunting)}</li>`:'');$('#whatwenote').hidden=false}catch(_){}}
 /* ---- Hosted members area: Cloudflare Access sign-in + members API ---- */
+{const _rm=renderMembers;renderMembers=function(){_rm.apply(this,arguments);if(memTab==='rounds'&&IMPORTS.length&&$('#maprev')&&(!$('#maprev').innerHTML||IMPORTS.some(c=>c.auto&&c.pick<0)))maPreview()}}
 const AUTH={state:'checking',email:'',member:null,err:''};
 async function api(path,opt={}){const r=await fetch('/api/'+path,{credentials:'same-origin',redirect:'manual',...opt,headers:{'content-type':'application/json'}});
  if(r.type==='opaqueredirect'||r.status===401||r.status===0)throw Object.assign(new Error('Please sign in again.'),{code:401});
@@ -606,7 +611,7 @@ async function memAuth(){try{const d=await api('me');AUTH.email=d.email||'';AUTH
    usr={id:async()=>AUTH.member.id,isOwner:async()=>AUTH.member.role==='owner',can:async()=>true,search:async()=>[],
     profiles:async ids=>api('profiles?ids='+encodeURIComponent(ids.join(',')))};
    if(AUTH.member.name&&!PROF[AUTH.member.id])PROF[AUTH.member.id]=AUTH.member.name;
-   await memInit(true);return}
+   const hadPending=maLoadPending();await memInit(true);if(hadPending){location.hash='#members';renderMembers()}return}
  }catch(e){AUTH.state=e.code===401?'out':'error';AUTH.err=e.message}
  renderMembers()}
 const LOCK='<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="12" y="28" width="40" height="30" rx="6" fill="var(--jblue)"/><path d="M20 28v-8a12 12 0 0 1 24 0v8" fill="none" stroke="var(--ink)" stroke-width="6"/><circle cx="32" cy="42" r="5" fill="#0c0e11"/></svg>';
@@ -615,9 +620,10 @@ function authView(){const a=AUTH,mid=`<div style="margin-top:18px">${MYARCH}</di
  const box=(h,p,x='')=>`<div class="lock">${LOCK}<h2>${h}</h2><p>${p}</p>${x}</div>`;
  const out=`<p class="note" style="margin-top:14px">Signed in as ${esc(a.email)} · <a href="/cdn-cgi/access/logout">Sign out</a></p>`;
  if(a.state==='checking')return box('For team members','Checking your sign-in…');
- if(a.state==='out')return box('For team members','The members area holds each archer’s gear, rounds, events and results, plus team codes and carpools. Team members sign in with a one-time code sent to their email — no password needed.',`<a class="btn pri" href="/signin" ${BTN}>Sign in</a><p class="note" style="margin-top:12px">New to the team? Sign in the same way and ask to join.</p>`)+mid;
+ const waiting=maPending()?'<p class="webnote" style="margin-top:12px"><b>Your round from My Archery is waiting.</b> Sign in and it will be ready to save.</p>':'';
+ if(a.state==='out')return waiting+box('For team members','The members area holds each archer’s gear, rounds, events and results, plus team codes and carpools. Team members sign in with a one-time code sent to their email — no password needed.',`<a class="btn pri" href="/signin" ${BTN}>Sign in</a><p class="note" style="margin-top:12px">New to the team? Sign in the same way and ask to join.</p>`)+mid;
  if(a.state==='new')return box('Ask to join the team',`You’re signed in as <b>${esc(a.email)}</b>. Tell us who you are and Monty, Travis or Darvie will approve you.`,`<form id="mjoin" class="frm" style="text-align:left;margin-top:10px"><label class="full">Your name<input name="name" maxlength="80" required autocomplete="name"></label><label class="full">How you know the team (optional)<input name="note" maxlength="300"></label><div class="acts full"><button class="pri" type="submit">Send request</button></div><p class="note full" id="mjst"></p></form>${out}`);
- if(a.state==='pending')return box('Request sent',`Thanks${a.member&&a.member.name?', '+esc(a.member.name):''}. Monty, Travis or Darvie will approve your request — check back soon.`,out)+mid;
+ if(a.state==='pending')return (maPending()?'<p class="webnote" style="margin-top:12px">Your round from My Archery will be ready to save once you’re approved (it’s kept in this browser for 14 days).</p>':'')+box('Request sent',`Thanks${a.member&&a.member.name?', '+esc(a.member.name):''}. Monty, Travis or Darvie will approve your request — check back soon.`,out)+mid;
  if(a.state==='removed')return box('Membership not active','Your account isn’t active on the team site. Talk to Monty, Travis or Darvie if you think that’s a mistake.',out);
  return box('Members area','The members area isn’t available right now. Please try again later.',a.err?`<p class="note">${esc(a.err)}</p>`:'')+mid}
 const MEMS={list:[],loaded:false,loading:false,err:''};
@@ -804,6 +810,17 @@ function ago(d){if(!d)return'';const m=Math.floor((today-pd(d))/(30.44*864e5));r
 function foc(a){const L=num(a.length),B=num(a.balance);if(!L||!B)return null;return ((B-L/2)/L*100).toFixed(1)}
 /* ---------- My Archery card import ---------- */
 let IMPORTS=[];
+/* ---- My Archery one-tap save: rounds handed over in a link ---- */
+function maPending(){try{const x=JSON.parse(localStorage.getItem('pmaImport')||'null');if(!x||!x.text)return null;if(Date.now()-(x.at||0)>14*864e5){localStorage.removeItem('pmaImport');return null}return x}catch(_){return null}}
+function maPendingClear(){try{localStorage.removeItem('pmaImport')}catch(_){}}
+let MA_FROM_LINK=false;
+function maLoadPending(){const x=maPending();if(!x)return false;const cards=parseMA(x.text);
+ if(!cards.length){maPendingClear();toast('That My Archery link didn’t contain a readable round.');return false}
+ IMPORTS=cards.map(c=>({...c,pick:maGuess(c.d),auto:true,who:'me'}));MA_FROM_LINK=true;memTab='rounds';memEdit=null;return true}
+async function maPasteClipboard(){let t='';try{t=await navigator.clipboard.readText()}catch(_){toast('Your browser blocked reading the clipboard — paste into the box instead.');return}
+ const cards=parseMA(t||'');if(!cards.length){toast('No My Archery card on the clipboard. In My Archery, share the card and choose Copy first.');return}
+ const ta=$('#maimp');if(ta)ta.value=t;IMPORTS=cards.map(c=>({...c,pick:maGuess(c.d),who:'me'}));MA_FROM_LINK=false;maPreview();const pv=$('#maprev');if(pv)pv.scrollIntoView({behavior:'smooth',block:'center'})}
+
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function parseMA(text){const out=[];const re=/MA1\.([A-Za-z0-9+\/_-]+={0,2})/g;let m;
  while((m=re.exec(text))){try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);
@@ -811,7 +828,7 @@ function parseMA(text){const out=[];const re=/MA1\.([A-Za-z0-9+\/_-]+={0,2})/g;l
   if(d&&d.v===1&&Array.isArray(d.s)&&d.s.length){const st=text.lastIndexOf('MY ARCHERY',m.index);out.push({d,seg:text.slice(st<0?0:st,m.index)})}}catch(_){}}
  return out}
 function maDisc(d){const rn=String(d.ruleName||'')+' '+String(d.rule||'');if(/vegas|3-spot/i.test(rn))return 'Vegas 3-spot';if(/5-spot|nfaa 300|600/i.test(rn))return 'Indoor 5-spot';if(/field/i.test(rn))return 'Field';if(d.unit==='targets')return '3D';return 'Other'}
-function maGuess(d){const names=[ROSTER[me.uid]&&ROSTER[me.uid].name,PROF[me.uid]].filter(Boolean).map(s=>s.toLowerCase().trim());const first=names.map(s=>s.split(/\s+/)[0]);
+function maGuess(d){const names=[ROSTER[me.uid]&&ROSTER[me.uid].name,PROF[me.uid],typeof AUTH!=='undefined'&&AUTH.member&&AUTH.member.name].filter(Boolean).map(s=>s.toLowerCase().trim());const first=names.map(s=>s.split(/\s+/)[0]);
  const i=d.s.findIndex(x=>{const n=String(x.n||'').toLowerCase().trim();return names.includes(n)||first.includes(n)||first.includes(n.split(/\s+/)[0])});return i>=0?i:(d.s.length===1?0:-1)}
 function maRound(c,i,who){const d=c.d,s=d.s[i];const t=(s.t||[]).map(x=>typeof x==='number'?x:null);const shot=t.filter(x=>x!==null);
  const top=Math.max(...(d.rings||[]).map(r=>Number(r.p)||0),0);const arrows=Number(d.arrows)||1;const n=Number(d.targets)||t.length;
@@ -819,11 +836,13 @@ function maRound(c,i,who){const d=c.d,s=d.s[i];const t=(s.t||[]).map(x=>typeof x
  const dt=new Date(d.date);const notes=[d.ruleName,Number(d.start)>1?'started on target '+d.start:'',shot.length<n?'partial: '+shot.length+' of '+n+' '+(d.unit||'targets')+' shot':''].filter(Boolean).join(' · ');
  return {id:rid(),who:who||'me',date:isFinite(dt)?iso(dt):iso(today),kind:d.mode==='competition'?'Competition':'Practice',disc:maDisc(d),event:String(d.venue||'').slice(0,120),score:String(shot.reduce((a,b)=>a+b,0)),max:top?String(n*arrows*top):'',xs,targets:String(n),notes:notes.slice(0,400),maId:String(d.id||'')+':'+String(s.n||''),pt:t.slice(0,120),unit:d.unit==='ends'?'ends':'targets',topL:top?String(top):'',app:String(d.app||'')}}
 function maPreview(){const box=$('#maprev');if(!box)return;if(!IMPORTS.length){box.innerHTML='';return}
+ for(const c of IMPORTS)if(c.auto&&c.pick<0){const g=maGuess(c.d);if(g>=0){c.pick=g;c.auto=false}}
+ const head=MA_FROM_LINK?`<div class="webnote" style="margin:0 0 8px"><b>${IMPORTS.length===1?'A round':IMPORTS.length+' rounds'} from My Archery.</b> Check that the right archer is picked, then tap Save.</div>`:'';
  const have=new Set(MY.rounds.items.map(r=>r.maId).filter(Boolean));
- box.innerHTML=IMPORTS.map((c,ci)=>{const d=c.d;const dt=new Date(d.date);return `<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(d.venue||'Round')}</b> <span class="note">${isFinite(dt)?esc(dt.toLocaleDateString()):''} · ${d.mode==='competition'?'Competition':'Practice'} · ${esc(d.targets)} ${esc(d.unit||'targets')} · ${esc(d.ruleName||'')}</span></div>
+ box.innerHTML=head+IMPORTS.map((c,ci)=>{const d=c.d;const dt=new Date(d.date);return `<div class="rrow" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(d.venue||'Round')}</b> <span class="note">${isFinite(dt)?esc(dt.toLocaleDateString()):''} · ${d.mode==='competition'?'Competition':'Practice'} · ${esc(d.targets)} ${esc(d.unit||'targets')} · ${esc(d.ruleName||'')}</span></div>
   <div class="rride"><label>Which archer is you?<select data-ci="${ci}" data-f="pick"><option value="-1">Skip this card</option>${d.s.map((s,i)=>`<option value="${i}"${c.pick===i?' selected':''}>${esc(s.n)} — ${esc((s.t||[]).filter(x=>typeof x==='number').reduce((a,b)=>a+b,0))}${have.has(String(d.id)+':'+String(s.n))?' (already imported)':''}</option>`).join('')}</select></label>
-  ${myKids().length?`<label>For<select data-ci="${ci}" data-f="who"><option value="me">Me</option>${myKids().map(k=>`<option value="${esc(k.id)}"${c.who===k.id?' selected':''}>${esc(kidName(k))}</option>`).join('')}</select></label>`:''}</div></div>`}).join('')+`<div class="acts"><button class="pri" data-act="maimport">Import selected</button><button data-act="maclear">Cancel</button></div>`;
- box.querySelectorAll('select[data-ci]').forEach(s=>s.onchange=()=>{const c=IMPORTS[+s.dataset.ci];if(s.dataset.f==='pick')c.pick=+s.value;else c.who=s.value})}
+  ${myKids().length?`<label>For<select data-ci="${ci}" data-f="who"><option value="me">Me</option>${myKids().map(k=>`<option value="${esc(k.id)}"${c.who===k.id?' selected':''}>${esc(kidName(k))}</option>`).join('')}</select></label>`:''}</div></div>`}).join('')+`<div class="acts"><button class="pri" data-act="maimport">${IMPORTS.length>1?'Save all to my rounds':'Save to my rounds'}</button><button data-act="maclear">Cancel</button></div>`;
+ box.querySelectorAll('select[data-ci]').forEach(s=>s.onchange=()=>{const c=IMPORTS[+s.dataset.ci];if(s.dataset.f==='pick'){c.pick=+s.value;c.auto=false}else c.who=s.value})}
 /* ---- Admin: team apparel order sheet ---- */
 function apparelRows(){const rows=[];for(const [u,p] of Object.entries(ROSTER)){rows.push({name:p.name||nm(u),fit:p.fit||'',size:p.jersey||'',youth:false});
   for(const k of (p.kids||[]))if(kidOk(u,k.id))rows.push({name:kidName(k)+' (youth, with '+(p.name||nm(u))+')',fit:'Youth',size:k.jersey||'',youth:true})}
@@ -953,8 +972,9 @@ rounds(){const rs=MY.rounds.items.slice().sort((a,b)=>(b.date||'').localeCompare
  const groups={};for(const r of rs){const k=(whoName(r.who)?whoName(r.who)+' — ':'')+r.disc+(r.max?' / '+r.max:'');(groups[k]=groups[k]||[]).push(r)}
  const best=Object.entries(groups).map(([k,a])=>{const sc=a.map(r=>num(r.score)).filter(v=>v!==null);if(!sc.length)return'';const avg=sc.reduce((s,v)=>s+v,0)/sc.length;return `<div><b>${esc(k)}</b><span>Best ${Math.max(...sc)} · Avg ${avg.toFixed(1)} · ${sc.length} round${sc.length>1?'s':''}</span></div>`}).join('');
  const pastEv=EV.filter(e=>!e.weekly&&pd(e.s)<=today).map(e=>e.t);
- return `<div class="box"><h3>Import from My Archery</h3><p class="note" style="margin-top:0">In My Archery, share your scorecard, then paste the whole text here, including the long code at the end. You can paste several cards at once. Only your own scores are saved; teammates on the card are left out.</p>
-  <textarea id="maimp" class="imp" placeholder="MY ARCHERY …  MA1.eyJ2…"></textarea><div class="acts"><button class="pri" data-act="maparse">Read cards</button></div><div id="maprev" class="list" style="margin-top:10px"></div></div>
+ return `<div class="box"><h3>Import from My Archery</h3><p class="note" style="margin-top:0">Fastest: in My Archery tap <b>Save to team site</b> after a round — it opens here ready to save. Or share the card in My Archery, choose <b>Copy</b>, and tap <b>Paste from clipboard</b>. Only your own scores are saved; teammates on the card are left out.</p>
+  <div class="acts" style="margin-bottom:8px"><button class="pri" data-act="mapaste">Paste from clipboard</button></div>
+  <textarea id="maimp" class="imp" placeholder="…or paste the shared card text here (MY ARCHERY …  MA1.eyJ2…)"></textarea><div class="acts"><button data-act="maparse">Read cards</button></div><div id="maprev" class="list" style="margin-top:10px"></div></div>
   <details class="box" style="margin-top:16px"${MY.rounds.items.length?'':' open'}><summary><b>Log a round by hand</b></summary>
   <form class="frm" data-form="round" style="margin-top:12px"><h3 class="full" style="margin:0">Log a round</h3>${myKids().length?`<label>For<select name="who"><option value="me">Me</option>${myKids().map(k=>`<option value="${esc(k.id)}">${esc(kidName(k))}</option>`).join('')}</select></label>`:''}
   ${fld('date','Date',iso(today),'date','required')}<label>Type<select name="kind"><option>Practice</option><option>Competition</option></select></label>
@@ -1050,11 +1070,12 @@ $('#memroot').addEventListener('click',async ev=>{const b=ev.target.closest('[da
  if(a==='res'){const cur=clone(RESULTS[me.uid]||{r:{}});cur.r=cur.r||{};if(cur.r[id]){cur.r[id].status=b.dataset.s;cur.r[id].decided=Date.now()}try{await db.doc('results/'+me.uid).set(cur);toast(b.dataset.s==='confirmed'?'Result added to your record.':'Dismissed.')}catch(_){toast('Could not save.')}return}
  if(a==='maparse'){const txt=$('#maimp').value;const cards=parseMA(txt);if(!cards.length){toast('No My Archery card found. Paste the whole shared text, including the code that starts with MA1.');return}
   IMPORTS=cards.map(c=>({...c,pick:maGuess(c.d),who:'me'}));maPreview();return}
- if(a==='maclear'){IMPORTS=[];$('#maimp').value='';maPreview();return}
+ if(a==='maclear'){IMPORTS=[];MA_FROM_LINK=false;maPendingClear();const ta=$('#maimp');if(ta)ta.value='';maPreview();return}
+ if(a==='mapaste'){await maPasteClipboard();return}
  if(a==='maimport'){const have=new Set(MY.rounds.items.map(r=>r.maId).filter(Boolean));const add=[];let dup=0;
   for(const c of IMPORTS){if(c.pick<0)continue;const r=maRound(c,c.pick,c.who);if(have.has(r.maId)){dup++;continue}have.add(r.maId);add.push(r)}
-  if(!add.length){toast(dup?'Those rounds are already imported.':'Pick which archer is you on at least one card.');return}
-  IMPORTS=[];await saveItems('rounds',d=>{const have=new Set(d.items.map(x=>x.id));d.items=d.items.concat(add.filter(x=>!have.has(x.id))).slice(-500);return d});toast(`Imported ${add.length} round${add.length>1?'s':''}${dup?` (${dup} already there)`:''}.`);renderMembers();return}
+  if(!add.length){if(dup){IMPORTS=[];MA_FROM_LINK=false;maPendingClear();maPreview()}toast(dup?'Those rounds are already saved.':'Pick which archer is you on at least one card.');return}
+  IMPORTS=[];MA_FROM_LINK=false;maPendingClear();await saveItems('rounds',d=>{const have=new Set(d.items.map(x=>x.id));d.items=d.items.concat(add.filter(x=>!have.has(x.id))).slice(-500);return d});toast(`Imported ${add.length} round${add.length>1?'s':''}${dup?` (${dup} already there)`:''}.`);renderMembers();return}
  if(a==='addkid'){memEdit={k:'kid'};renderMembers();return}
  if(a==='editkid'){memEdit={k:'kid',id};renderMembers();return}
  if(a==='delkid'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';return}MY.family=clone(MY.family);MY.family.kids=myKids().filter(k=>k.id!==id);memEdit=null;await saveMy('family');await pubKids();renderMembers();return}
