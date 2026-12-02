@@ -595,7 +595,22 @@ async function loadWhatWe(){try{const r=await fetch('/pub/team-bows',{cache:'no-
  const fmt=l=>l.map(x=>esc(x.name)+(x.n>1?` <span class="note">×${x.n}</span>`:'')).join(', ');
  $('#whatwe').innerHTML=(d.target.length?`<li><b>Target:</b> ${fmt(d.target)}</li>`:'')+(d.hunting.length?`<li><b>Hunting:</b> ${fmt(d.hunting)}</li>`:'');$('#whatwenote').hidden=false}catch(_){}}
 /* ---- Hosted members area: Cloudflare Access sign-in + members API ---- */
-{const _rm=renderMembers;renderMembers=function(){_rm.apply(this,arguments);if(memTab==='rounds')drawRChart();if(memTab==='rounds'&&IMPORTS.length&&$('#maprev')&&(!$('#maprev').innerHTML||IMPORTS.some(c=>c.auto&&c.pick<0)))maPreview()}}
+/* Keep unsaved typing through background refreshes: a form the member has started filling in is
+   remembered before the members area is redrawn and its entries are put back afterwards. */
+const fKey=f=>(f.dataset.form||'')+'|'+(f.dataset.id||'')+'|'+((memEdit&&memEdit.id)||'')+'|'+memTab;
+const markDirty=e=>{const f=e.target&&e.target.form;if(f&&e.isTrusted&&f.closest('#memroot'))f.dataset.dirty='1'};
+document.addEventListener('input',markDirty,true);document.addEventListener('change',markDirty,true);
+document.addEventListener('submit',e=>{if(e.target&&e.target.dataset)delete e.target.dataset.dirty},true);
+function snapForms(R){return R?[...R.querySelectorAll('form[data-dirty="1"]')].map(f=>({node:f,k:fKey(f),v:[...f.elements].filter(el=>el.name&&el.type!=='file'&&el.type!=='submit'&&el.type!=='button').map(el=>[el.name,el.type==='checkbox'||el.type==='radio'?el.checked:el.value,el.type])})):[]}
+function restoreForms(R,snaps){for(const sn of snaps){if(R.contains(sn.node))continue;const f=[...R.querySelectorAll('form')].find(x=>fKey(x)===sn.k);if(!f)continue;
+  const seen={};const els=[...f.elements].filter(el=>el.name&&el.type!=='file'&&el.type!=='submit'&&el.type!=='button');
+  for(const [n,v,t] of sn.v){const i=seen[n]=(seen[n]||0)+1;const el=els.filter(x=>x.name===n)[i-1];if(!el)continue;
+   if(t==='checkbox'||t==='radio'){el.checked=v;continue}
+   if(el.tagName==='SELECT'&&v&&![...el.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)}
+   if(el.value!==v){el.value=v;if(el.tagName==='SELECT'&&(el.dataset.dep||el.dataset.o))el.dispatchEvent(new Event('change',{bubbles:true}))}
+   if(el.name.endsWith('__o')&&v)el.hidden=false}
+  f.dataset.dirty='1';for(let d=f.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true}}
+{const _rm=renderMembers;renderMembers=function(){const R=$('#memroot');const snaps=snapForms(R);_rm.apply(this,arguments);if(R&&snaps.length)restoreForms(R,snaps);if(memTab==='rounds')drawRChart();if(memTab==='rounds'&&IMPORTS.length&&$('#maprev')&&(!$('#maprev').innerHTML||IMPORTS.some(c=>c.auto&&c.pick<0)))maPreview()}}
 const AUTH={state:'checking',email:'',member:null,err:''};
 async function api(path,opt={}){const r=await fetch('/api/'+path,{credentials:'same-origin',redirect:'manual',...opt,headers:{'content-type':'application/json'}});
  if(r.type==='opaqueredirect'||r.status===401||r.status===0)throw Object.assign(new Error('Please sign in again.'),{code:401});
