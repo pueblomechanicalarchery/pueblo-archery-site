@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-25",
+  "updated": "2026-12-02",
   "years": [
     "2027",
     "2026",
@@ -327,7 +327,15 @@
     },
     {
       "brand": "Diamond",
-      "groups": []
+      "groups": [
+        {
+          "label": "2026",
+          "models": [
+            "Radian",
+            "Infinite Edge Pro Legacy"
+          ]
+        }
+      ]
     },
     {
       "brand": "APA",
